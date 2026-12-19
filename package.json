@@ -7,10 +7,10 @@
   "homepage": "https://dopbase.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dopbasehq/node-sdk.git"
+    "url": "git+https://github.com/dophq/node-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/dopbasehq/node-sdk/issues"
+    "url": "https://github.com/dophq/node-sdk/issues"
   },
   "keywords": [
     "dopbase",

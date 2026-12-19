@@ -1,11 +1,11 @@
 # Dopbase SDK for Node.js
 
 [![npm version](https://img.shields.io/npm/v/@dopbase/sdk.svg)](https://www.npmjs.com/package/@dopbase/sdk)
-[![CI](https://github.com/dopbasehq/node-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/dopbasehq/node-sdk/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/dopbasehq/node-sdk/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/dopbasehq/node-sdk/actions/workflows/github-code-scanning/codeql)
+[![CI](https://github.com/dophq/node-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/dophq/node-sdk/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/dophq/node-sdk/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/dophq/node-sdk/actions/workflows/github-code-scanning/codeql)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dopbasehq_node-sdk&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dopbasehq_node-sdk)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dopbasehq_node-sdk&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dopbasehq_node-sdk)
-[![License](https://img.shields.io/npm/l/@dopbase/sdk.svg)](https://github.com/dopbasehq/node-sdk/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/@dopbase/sdk.svg)](https://github.com/dophq/node-sdk/blob/main/LICENSE)
 
 Load secrets and environment variables at runtime in Node.js, Bun, Deno,
 serverless and edge apps. Written in TypeScript, with no runtime dependencies.
@@ -470,8 +470,8 @@ when running on Node.
 - From the [Dopbase blog](https://dopbase.com/blog):
   [Best open-source self-hosted secrets manager](https://dopbase.com/blog/best-open-source-self-hosted-secrets-manager)
   and [How to share .env variables with your team](https://dopbase.com/blog/share-env-variables-with-team)
-- [Changelog](https://github.com/dopbasehq/node-sdk/blob/main/CHANGELOG.md)
-- [Issues and feature requests](https://github.com/dopbasehq/node-sdk/issues)
+- [Changelog](https://github.com/dophq/node-sdk/blob/main/CHANGELOG.md)
+- [Issues and feature requests](https://github.com/dophq/node-sdk/issues)
 
 ## License
 
