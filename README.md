@@ -45,7 +45,7 @@ environment in the Dopbase Admin UI or with
 env vars:
 
 ```bash
-DOPBASE_HOST=acme.dopbase.dev
+DOPBASE_SERVER=acme.dopbase.dev
 DOPBASE_TOKEN=dbs_...
 ```
 
@@ -144,7 +144,7 @@ one line:
 | --------------------------------- | ----------------------------------------------- |
 | `node -r dotenv/config server.js` | `node --import @dopbase/sdk/register server.js` |
 | `import 'dotenv/config'`          | `await new DopbaseSDK().load({ inject: true })` |
-| A `.env` file next to the app     | `DOPBASE_HOST` and `DOPBASE_TOKEN`              |
+| A `.env` file next to the app     | `DOPBASE_SERVER` and `DOPBASE_TOKEN`            |
 
 Code that reads `process.env` keeps working. If you already have a `.env` file,
 [import it into Dopbase](https://docs.dopbase.com/guide/import-env) first. For
@@ -155,16 +155,17 @@ the background on `.env` files and their limits, see
 
 | Env var             | Option  | Meaning                                                                                                                                           |
 | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DOPBASE_HOST`      | `host`  | The server, such as `acme.dopbase.dev`                                                                                                            |
+| `DOPBASE_SERVER`    | `host`  | The server, such as `acme.dopbase.dev`                                                                                                            |
 | `DOPBASE_TOKEN`     | `token` | A runner token: `dbs_` followed by 43 characters                                                                                                  |
 | `DOPBASE_ENV`       | `env`   | Optional. The environment you expect (`env_…` or `project/env`). If the token belongs to another one, the server refuses before reading any value |
 | `DOPBASE_CACHE_DIR` |         | Where Node keeps the encrypted copy                                                                                                               |
 
-`DOPBASE_HOST` takes a bare host (`acme.dopbase.dev` means
+`DOPBASE_SERVER` takes a bare host (`acme.dopbase.dev` means
 `https://acme.dopbase.dev`) or a URL with a base path such as
 `https://example.com/dopbase`. Plain `http://` is allowed only for `localhost`,
-`127.0.0.1` and `[::1]`. If it isn't set, the SDK reads `DOPBASE_URL`, the name
-the Dopbase CLI uses.
+`127.0.0.1` and `[::1]`. The Dopbase CLI reads the same variable. The SDK
+ignores `DOPBASE_HOST`, which a Dopbase server uses for the address it listens
+on, and `DOPBASE_URL`, the CLI's name for it before Dopbase 0.2.4.
 
 Options passed in code win over env vars. An unknown option is an error, so a
 typo doesn't fail silently.
@@ -210,7 +211,7 @@ and also while the server's current values fail the schema.
 
 ## Platforms
 
-`new DopbaseSDK()` finds `DOPBASE_HOST` and `DOPBASE_TOKEN` on every platform
+`new DopbaseSDK()` finds `DOPBASE_SERVER` and `DOPBASE_TOKEN` on every platform
 below. The package picks the right build through export conditions.
 
 | Platform                                                   | Default refresh | Copy kept between cold starts                       | Background refresh                          |
@@ -232,7 +233,7 @@ runs.
 
 ### Cloudflare Workers
 
-Put `DOPBASE_HOST` in `[vars]` and the token in a secret
+Put `DOPBASE_SERVER` in `[vars]` and the token in a secret
 (`wrangler secret put DOPBASE_TOKEN`). The SDK reads them through
 `cloudflare:workers`, so `nodejs_compat` isn't needed.
 
@@ -288,7 +289,7 @@ which uses `dopbase run`.
 ### Supabase Edge Functions
 
 ```bash
-supabase secrets set DOPBASE_HOST=acme.dopbase.dev DOPBASE_TOKEN=dbs_...
+supabase secrets set DOPBASE_SERVER=acme.dopbase.dev DOPBASE_TOKEN=dbs_...
 ```
 
 ```ts
@@ -368,7 +369,7 @@ except `ABORTED` are retried and can fall back to the stored copy.
 | `code`               | Meaning                                                                     |
 | -------------------- | --------------------------------------------------------------------------- |
 | `TLS_ERROR`          | The server's certificate isn't trusted, has expired, or is for another host |
-| `CONNECTION_REFUSED` | Nothing is listening at `DOPBASE_HOST`                                      |
+| `CONNECTION_REFUSED` | Nothing is listening at `DOPBASE_SERVER`                                    |
 | `DNS_ERROR`          | The host name doesn't resolve                                               |
 | `CONNECTION_RESET`   | The connection closed before the server answered                            |
 | `TIMEOUT`            | No answer within `timeout`                                                  |
