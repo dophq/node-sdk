@@ -2,6 +2,16 @@
 
 All notable changes to the Dopbase Node SDK are documented in this file.
 
+## 0.1.2 - 2026-12-19
+
+[Dopbase](https://dopbase.com) SDK update. The server comes from `DOPBASE_SERVER`, the name
+the Dopbase CLI uses, so rename `DOPBASE_HOST` or `DOPBASE_URL` before you upgrade.
+
+### Changed
+
+- **Breaking:** the server comes from `DOPBASE_SERVER`, as in the Dopbase CLI.
+  `DOPBASE_HOST` and `DOPBASE_URL` are ignored, so rename them.
+
 ## 0.1.1 - 2026-11-14
 
 [Dopbase](https://dopbase.com) SDK update, Errors are shorter and point at your code,

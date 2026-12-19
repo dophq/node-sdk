@@ -78,7 +78,7 @@ export class RuntimeApi {
     } catch (error) {
       if (timeout.aborted) {
         throw new DopbaseNetworkError(
-          `Dopbase at ${baseUrl} didn't answer within ${timeoutMs} ms.\nCheck that DOPBASE_HOST is right, or raise \`timeout\`.`,
+          `Dopbase at ${baseUrl} didn't answer within ${timeoutMs} ms.\nCheck that DOPBASE_SERVER is right, or raise \`timeout\`.`,
           { code: 'TIMEOUT', cause: reasonOf(error) },
         );
       }
@@ -104,7 +104,7 @@ export class RuntimeApi {
     if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
       await response.body?.cancel();
       throw new DopbaseError(
-        `Dopbase at ${baseUrl} answered with a redirect, which the SDK refuses. Check DOPBASE_HOST.`,
+        `Dopbase at ${baseUrl} answered with a redirect, which the SDK refuses. Check DOPBASE_SERVER.`,
         { code: 'REDIRECT_REFUSED', status: response.status, ...withId(requestId) },
       );
     }
@@ -115,9 +115,9 @@ export class RuntimeApi {
     try {
       envelope = JSON.parse(new TextDecoder().decode(body));
     } catch {
-      // Usually a web page: a base path in DOPBASE_HOST that the server's console answers.
+      // Usually a web page: a base path in DOPBASE_SERVER that the server's console answers.
       throw invalid(
-        `the body is not JSON. Check that DOPBASE_HOST (${baseUrl}) points at the Dopbase server.`,
+        `the body is not JSON. Check that DOPBASE_SERVER (${baseUrl}) points at the Dopbase server.`,
         requestId,
       );
     }
@@ -211,9 +211,9 @@ function describeFailure(reason: Reason, baseUrl: string): string {
         ? `Couldn't verify the TLS certificate of ${baseUrl}${detail}.\nFor local development, use http://${url.host}, or trust the certificate with NODE_EXTRA_CA_CERTS.`
         : `Couldn't verify the TLS certificate of ${baseUrl}${detail}.\nCheck the server's certificate, or trust its CA with NODE_EXTRA_CA_CERTS.`;
     case 'CONNECTION_REFUSED':
-      return `Nothing is answering at ${baseUrl}.\nCheck that the Dopbase server is running and that DOPBASE_HOST is right.`;
+      return `Nothing is answering at ${baseUrl}.\nCheck that the Dopbase server is running and that DOPBASE_SERVER is right.`;
     case 'DNS_ERROR':
-      return `Couldn't find the host ${url.hostname}${detail}.\nCheck DOPBASE_HOST.`;
+      return `Couldn't find the host ${url.hostname}${detail}.\nCheck DOPBASE_SERVER.`;
     case 'CONNECTION_RESET':
       return `Dopbase at ${baseUrl} closed the connection before answering${detail}.`;
     default:
@@ -266,7 +266,7 @@ async function errorFor(response: Response, baseUrl: string, requestId?: string)
   }
   if (status === 404) {
     return new DopbaseUnsupportedServerError(
-      `Dopbase at ${baseUrl} has no /api/v1/runtime/secrets. Upgrade the server to a release with the runtime gate, or check DOPBASE_HOST.`,
+      `Dopbase at ${baseUrl} has no /api/v1/runtime/secrets. Upgrade the server to a release with the runtime gate, or check DOPBASE_SERVER.`,
       details,
     );
   }

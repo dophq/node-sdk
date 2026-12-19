@@ -8,7 +8,13 @@ const server: PlatformInfo = { name: 'server', longRunning: true, runtime: 'node
 const edge: PlatformInfo = { name: 'cloudflare', longRunning: false, runtime: 'workerd' };
 
 function clearDopbaseEnv() {
-  for (const name of ['DOPBASE_HOST', 'DOPBASE_URL', 'DOPBASE_TOKEN', 'DOPBASE_ENV']) {
+  for (const name of [
+    'DOPBASE_SERVER',
+    'DOPBASE_HOST',
+    'DOPBASE_URL',
+    'DOPBASE_TOKEN',
+    'DOPBASE_ENV',
+  ]) {
     vi.stubEnv(name, '');
   }
 }
@@ -47,9 +53,9 @@ describe('normalizeHost', () => {
 });
 
 describe('resolveConfig', () => {
-  it('reads DOPBASE_HOST, DOPBASE_TOKEN and DOPBASE_ENV', () => {
+  it('reads DOPBASE_SERVER, DOPBASE_TOKEN and DOPBASE_ENV', () => {
     clearDopbaseEnv();
-    vi.stubEnv('DOPBASE_HOST', 'acme.dopbase.dev');
+    vi.stubEnv('DOPBASE_SERVER', 'acme.dopbase.dev');
     vi.stubEnv('DOPBASE_TOKEN', TOKEN);
     vi.stubEnv('DOPBASE_ENV', 'payment-service/production');
     const config = resolveConfig({}, server);
@@ -60,15 +66,46 @@ describe('resolveConfig', () => {
     );
   });
 
-  it('falls back to the CLI’s DOPBASE_URL', () => {
+  it('ignores DOPBASE_HOST and says it is set when DOPBASE_SERVER is missing', () => {
     clearDopbaseEnv();
-    vi.stubEnv('DOPBASE_URL', 'https://cli.dopbase.dev');
-    expect(resolveConfig({ token: TOKEN }, server).baseUrl).toBe('https://cli.dopbase.dev');
+    vi.stubEnv('DOPBASE_HOST', '0.0.0.0');
+    expect(() => resolveConfig({ token: TOKEN }, server)).toThrow(
+      expect.objectContaining({
+        code: 'HOST_MISSING',
+        message: expect.stringContaining('DOPBASE_HOST is set'),
+      }),
+    );
+  });
+
+  it('names both old variables when DOPBASE_HOST and DOPBASE_URL are set', () => {
+    clearDopbaseEnv();
+    vi.stubEnv('DOPBASE_HOST', 'acme.dopbase.dev');
+    vi.stubEnv('DOPBASE_URL', 'https://acme.dopbase.dev');
+    expect(() => resolveConfig({ token: TOKEN }, server)).toThrow(
+      'DOPBASE_HOST and DOPBASE_URL are set',
+    );
+  });
+
+  it('leaves out the old-name hint when neither old variable is set', () => {
+    clearDopbaseEnv();
+    expect(() => resolveConfig({ token: TOKEN }, server)).toThrow(
+      expect.objectContaining({
+        code: 'HOST_MISSING',
+        message: expect.not.stringContaining(' set, but '),
+      }),
+    );
+  });
+
+  it('uses DOPBASE_SERVER over DOPBASE_HOST', () => {
+    clearDopbaseEnv();
+    vi.stubEnv('DOPBASE_SERVER', 'acme.dopbase.dev');
+    vi.stubEnv('DOPBASE_HOST', '0.0.0.0');
+    expect(resolveConfig({ token: TOKEN }, server).baseUrl).toBe('https://acme.dopbase.dev');
   });
 
   it('lets options win over env vars', () => {
     clearDopbaseEnv();
-    vi.stubEnv('DOPBASE_HOST', 'env.dopbase.dev');
+    vi.stubEnv('DOPBASE_SERVER', 'env.dopbase.dev');
     vi.stubEnv('DOPBASE_ENV', 'from-env');
     const config = resolveConfig(
       { host: 'option.dopbase.dev', token: TOKEN, env: 'env_1' },
