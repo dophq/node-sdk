@@ -168,7 +168,7 @@ describe('RuntimeApi', () => {
     });
     const error = await runtime.fetch(null).catch((e) => e);
     expect(error).toMatchObject({ code: 'RESPONSE_INVALID' });
-    expect(error.message).toContain('DOPBASE_HOST');
+    expect(error.message).toContain('DOPBASE_SERVER');
   });
 
   it('times out', async () => {
@@ -258,7 +258,7 @@ describe('RuntimeApi', () => {
         reason: 'ECONNREFUSED',
         message: [
           'Nothing is answering at http://localhost:8840.',
-          'Check that the Dopbase server is running and that DOPBASE_HOST is right.',
+          'Check that the Dopbase server is running and that DOPBASE_SERVER is right.',
         ],
       },
       {
@@ -273,7 +273,7 @@ describe('RuntimeApi', () => {
         reason: 'ConnectionRefused',
         message: [
           'Nothing is answering at http://localhost:8840.',
-          'Check that the Dopbase server is running and that DOPBASE_HOST is right.',
+          'Check that the Dopbase server is running and that DOPBASE_SERVER is right.',
         ],
       },
       {
@@ -282,7 +282,7 @@ describe('RuntimeApi', () => {
         host: 'https://acme.dopbase.dev',
         code: 'DNS_ERROR',
         reason: 'ENOTFOUND',
-        message: ["Couldn't find the host acme.dopbase.dev (ENOTFOUND).", 'Check DOPBASE_HOST.'],
+        message: ["Couldn't find the host acme.dopbase.dev (ENOTFOUND).", 'Check DOPBASE_SERVER.'],
       },
       {
         name: 'connection reset',
@@ -304,7 +304,7 @@ describe('RuntimeApi', () => {
         reason: undefined,
         message: [
           'Nothing is answering at http://localhost:8840.',
-          'Check that the Dopbase server is running and that DOPBASE_HOST is right.',
+          'Check that the Dopbase server is running and that DOPBASE_SERVER is right.',
         ],
       },
       {
@@ -328,7 +328,7 @@ describe('RuntimeApi', () => {
         host: 'https://acme.dopbase.dev',
         code: 'DNS_ERROR',
         reason: undefined,
-        message: ["Couldn't find the host acme.dopbase.dev.", 'Check DOPBASE_HOST.'],
+        message: ["Couldn't find the host acme.dopbase.dev.", 'Check DOPBASE_SERVER.'],
       },
       {
         name: 'a failure without a code',

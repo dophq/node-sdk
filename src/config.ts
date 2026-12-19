@@ -20,7 +20,7 @@ export interface FallbackOptions {
 }
 
 export interface DopbaseOptions<T = Record<string, string | undefined>> {
-  /** The Dopbase server. Defaults to `DOPBASE_HOST`, then `DOPBASE_URL`. */
+  /** The Dopbase server. Defaults to `DOPBASE_SERVER`. */
   host?: string;
   /** A runner token. Defaults to `DOPBASE_TOKEN`. */
   token?: string;
@@ -100,7 +100,7 @@ export function resolveConfig(
     );
   }
 
-  const baseUrl = normalizeHost(options.host ?? readEnv('DOPBASE_HOST') ?? readEnv('DOPBASE_URL'));
+  const baseUrl = normalizeHost(options.host ?? readEnv('DOPBASE_SERVER'));
   const token = checkToken(options.token ?? readEnv('DOPBASE_TOKEN'));
   const reference = options.env ?? readEnv('DOPBASE_ENV');
   const endpoint =
@@ -153,7 +153,7 @@ export function normalizeHost(raw: string | undefined): string {
   const host = raw?.trim();
   if (!host) {
     throw new DopbaseConfigError(
-      'No Dopbase host. Set DOPBASE_HOST (for example acme.dopbase.dev) or pass { host }.',
+      `No Dopbase server. Set DOPBASE_SERVER (for example acme.dopbase.dev) or pass { host }.${oldNameHint()}`,
       'HOST_MISSING',
     );
   }
@@ -162,26 +162,26 @@ export function normalizeHost(raw: string | undefined): string {
   try {
     url = new URL(withScheme);
   } catch {
-    throw new DopbaseConfigError("DOPBASE_HOST isn't a valid host or URL.", 'HOST_INVALID');
+    throw new DopbaseConfigError("DOPBASE_SERVER isn't a valid host or URL.", 'HOST_INVALID');
   }
   if (url.protocol === 'dop:') {
     throw new DopbaseConfigError(
-      "dop:// connection strings aren't supported. Set DOPBASE_HOST and DOPBASE_TOKEN instead.",
+      "dop:// connection strings aren't supported. Set DOPBASE_SERVER and DOPBASE_TOKEN instead.",
       'HOST_INVALID',
     );
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new DopbaseConfigError('DOPBASE_HOST must use https://.', 'HOST_INVALID');
+    throw new DopbaseConfigError('DOPBASE_SERVER must use https://.', 'HOST_INVALID');
   }
   if (url.username || url.password) {
     throw new DopbaseConfigError(
-      "DOPBASE_HOST can't contain credentials. Put the token in DOPBASE_TOKEN.",
+      "DOPBASE_SERVER can't contain credentials. Put the token in DOPBASE_TOKEN.",
       'HOST_INVALID',
     );
   }
   if (url.search || url.hash) {
     throw new DopbaseConfigError(
-      "DOPBASE_HOST can't have a query string or #fragment.",
+      "DOPBASE_SERVER can't have a query string or #fragment.",
       'HOST_INVALID',
     );
   }
@@ -194,6 +194,17 @@ export function normalizeHost(raw: string | undefined): string {
   let path = url.pathname;
   while (path.endsWith('/')) path = path.slice(0, -1);
   return url.origin + path;
+}
+
+// Dopbase 0.2.4 renamed the CLI's DOPBASE_URL to DOPBASE_SERVER, and to the
+// server DOPBASE_HOST is the address it listens on, such as 0.0.0.0, which can
+// be set next to an app. Neither is read as the server to call, so a stale one
+// only gets a hint.
+function oldNameHint(): string {
+  const set = ['DOPBASE_HOST', 'DOPBASE_URL'].filter((name) => readEnv(name) !== undefined);
+  if (set.length === 0) return '';
+  const names = set.join(' and ');
+  return `\n${names} ${set.length > 1 ? 'are' : 'is'} set, but the SDK reads the server only from DOPBASE_SERVER.`;
 }
 
 function checkToken(token: string | undefined): string {
