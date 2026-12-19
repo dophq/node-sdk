@@ -2,6 +2,13 @@
 
 All notable changes to the Dopbase Node SDK are documented in this file.
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** the server comes from `DOPBASE_SERVER`, as in the Dopbase CLI.
+  `DOPBASE_HOST` and `DOPBASE_URL` are ignored, so rename them.
+
 ## 0.1.1 - 2026-11-14
 
 [Dopbase](https://dopbase.com) SDK update, Errors are shorter and point at your code,
