@@ -1,5 +1,5 @@
 // The `workerd` export condition (Cloudflare Workers and Pages): reads
-// DOPBASE_HOST and DOPBASE_TOKEN from the Worker's bindings, so
+// DOPBASE_SERVER and DOPBASE_TOKEN from the Worker's bindings, so
 // `new DopbaseSDK()` needs no arguments.
 import * as workers from 'cloudflare:workers';
 import { hooks } from './platform/hooks';

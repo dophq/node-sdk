@@ -30,7 +30,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const host = `http://127.0.0.1:${server.address().port}`;
-const env = { ...process.env, DOPBASE_HOST: host, DOPBASE_TOKEN: TOKEN };
+const env = { ...process.env, DOPBASE_SERVER: host, DOPBASE_TOKEN: TOKEN };
 const failures = [];
 
 // Async, so this process keeps serving the stand-in server while the child runs.
@@ -97,7 +97,7 @@ try {
     modules: true,
     script,
     compatibilityDate: '2025-06-01',
-    bindings: { DOPBASE_HOST: host, DOPBASE_TOKEN: TOKEN },
+    bindings: { DOPBASE_SERVER: host, DOPBASE_TOKEN: TOKEN },
   });
   const text = await (await mf.dispatchFetch('http://worker/')).text();
   await mf.dispose();
@@ -113,7 +113,7 @@ try {
   const vm = new EdgeVM({
     extend: (context) => {
       context.EdgeRuntime = 'edge-runtime';
-      context.process = { env: { DOPBASE_HOST: host, DOPBASE_TOKEN: TOKEN } };
+      context.process = { env: { DOPBASE_SERVER: host, DOPBASE_TOKEN: TOKEN } };
       return context;
     },
   });
@@ -151,7 +151,7 @@ if (process.env.SMOKE_SUPABASE === '1') {
         '-v',
         `${dir}:/home/deno/functions`,
         '-e',
-        `DOPBASE_HOST=${host}`,
+        `DOPBASE_SERVER=${host}`,
         '-e',
         `DOPBASE_TOKEN=${TOKEN}`,
         image,
